@@ -48,11 +48,11 @@ func TestPeersExchangeVideo(t *testing.T) {
 	if desktop, err = rtc.NewPeer(dc); err != nil {
 		t.Fatalf("NewPeer(desktop): %v", err)
 	}
-	defer desktop.Close()
+	defer func() { _ = desktop.Close() }() // the end of the test
 	if phone, err = rtc.NewPeer(pc); err != nil {
 		t.Fatalf("NewPeer(phone): %v", err)
 	}
-	defer phone.Close()
+	defer func() { _ = phone.Close() }() // the end of the test
 
 	offer, err := desktop.CreateOffer(ctx)
 	if err != nil {

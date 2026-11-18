@@ -80,7 +80,7 @@ func TestEndToEnd(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GET pairing page: %v", err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close() // only read
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("pairing page status = %d", resp.StatusCode)
 	}
@@ -91,7 +91,7 @@ func TestEndToEnd(t *testing.T) {
 	if err != nil {
 		t.Fatalf("dial: %v", err)
 	}
-	defer ws.CloseNow()
+	defer func() { _ = ws.CloseNow() }() // the end of the test
 
 	phoneGot := make(chan media.I420Frame, 64)
 	var phone *rtc.Peer
@@ -113,7 +113,7 @@ func TestEndToEnd(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewPeer(phone): %v", err)
 	}
-	defer phone.Close()
+	defer func() { _ = phone.Close() }() // the end of the test
 
 	if err := wsjson.Write(ctx, ws, signaling.Message{Type: signaling.TypeHello, UserAgent: "E2E phone"}); err != nil {
 		t.Fatalf("send hello: %v", err)

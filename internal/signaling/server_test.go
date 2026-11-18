@@ -79,7 +79,7 @@ func (ts *testServer) get(t *testing.T, path string) (int, string) {
 	if err != nil {
 		t.Fatalf("GET %s: %v", path, err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }() // only read
 	body, _ := io.ReadAll(resp.Body)
 	return resp.StatusCode, string(body)
 }
@@ -127,7 +127,7 @@ func TestServerWebSocketPairing(t *testing.T) {
 	if err != nil {
 		t.Fatalf("dial: %v", err)
 	}
-	defer c.CloseNow()
+	defer func() { _ = c.CloseNow() }() // the end of the test
 
 	var conn signaling.Conn
 	select {
@@ -178,7 +178,7 @@ func TestServerWebSocketPairing(t *testing.T) {
 	if err != nil {
 		t.Fatalf("second dial: %v", err)
 	}
-	defer c2.CloseNow()
+	defer func() { _ = c2.CloseNow() }() // the end of the test
 	var busy signaling.Message
 	if err := wsjson.Read(ctx, c2, &busy); err != nil {
 		t.Fatalf("read busy: %v", err)

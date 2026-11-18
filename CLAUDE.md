@@ -4,7 +4,7 @@ Guidance for Claude Code when working in this repository (Go, hosted on GitHub).
 
 ## Commands
 - Build: `go build ./...`
-- Test all: `go test -race ./...`
+- Test all: `go test -race -tags debug_mode ./...` and `go test ./...` (since Glutter 1.17 a build without tags is a release build; `-tags debug_mode` makes a debug build, which the UI tests need)
 - Test one package: `go test ./internal/foo -run TestName -v`
 - Vet: `go vet ./...`
 - Lint: `golangci-lint run`
@@ -12,7 +12,7 @@ Guidance for Claude Code when working in this repository (Go, hosted on GitHub).
 - After changing dependencies: `go mod tidy`
 
 ## Definition of done
-Before reporting a task as finished, run `gofmt`, `go vet ./...`, `golangci-lint run` and `go test -race ./...`, and fix anything they report. Say so explicitly if any step was skipped or failed.
+Before reporting a task as finished, run `gofmt`, `go vet ./...`, `golangci-lint run` and `go test -race -tags debug_mode ./...` (and `go test ./...`, a release build), and fix anything they report. Say so explicitly if any step was skipped or failed.
 
 ## Layout
 - `cmd/<app>/` holds entry points; keep `main.go` thin
@@ -75,4 +75,4 @@ Use `github.com/rm4n0s/errors` for all errors. Never use `fmt.Errorf`, and never
 - Building needs Go 1.27. On Linux: FFmpeg dev files with libvpx (for `internal/media/ffmpeg`, VP8 through cgo) and the camera is V4L2 (pure Go). On a Mac: Xcode's command line tools only; the codec is H.264 through VideoToolbox (`internal/media/vtbox`, cgo) and the camera is AVFoundation (`internal/camera/avf_darwin.go`, Objective-C in the cgo preamble), chosen by the build tag `darwin && cgo` (`cmd/desktop-mirror/codec_*.go`, `rtc.Config.Codec`). Without cgo `internal/media/ffmpeg` is a stub whose factories fail with `FFmpegUnavailable` and a Mac lists no camera, which lets the rest build and test anywhere
 - A test never turns a Mac's camera on by itself: `TestCaptureDeliversFrames` runs on macOS only with `DESKTOP_MIRROR_CAMERA_TEST=1`. A missing camera is reported before the user is asked for the permission
 - The widget tree runs on the UI thread. `State.SetState` is safe from any goroutine; change the view model only through the `update` function the page hands its host
-- UI tests use `gluttertest` (fake platform, no display) against a fake `host`; `foundation.DebugMode` must be on, which is the default for `go test`
+- UI tests use `gluttertest` (fake platform, no display) against a fake `host`; `foundation.DebugMode` must be on, which takes `-tags debug_mode` since Glutter 1.17 (without it they skip)
