@@ -1,5 +1,9 @@
 # desktop-mirror
 
+<p align="center">
+  <img src="docs/logo.svg" width="160" alt="The logo of desktop-mirror: a monitor that shows a phone, and a phone that shows a monitor">
+</p>
+
 Show your phone's camera on your PC, and your PC's camera on your phone, over WebRTC.
 
 1. Start the desktop app and pick a PC camera.
